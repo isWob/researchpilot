@@ -1,0 +1,47 @@
+{
+  "run_id": "budget-three",
+  "question": "为一名游客规划杭州两日文化行程，预算约 1500 元，每天步行不超过 8 公里。",
+  "status": "budget_exceeded",
+  "stopped_reason": "没有足够预算派发下一个任务",
+  "rounds": 2,
+  "completed_order": [
+    "official_museum",
+    "transport",
+    "budget"
+  ],
+  "results": {
+    "official_museum": {
+      "status": "completed",
+      "answer": "已取得第一方开放时间和预约规则。",
+      "operation_id": "research:official_museum:fd68959730bb",
+      "attempt": 1,
+      "error": ""
+    },
+    "transport": {
+      "status": "completed",
+      "answer": "已取得交通方式，并保留步行上限。",
+      "operation_id": "research:transport:04c3a7908178",
+      "attempt": 1,
+      "error": ""
+    },
+    "budget": {
+      "status": "completed",
+      "answer": "已拆分住宿、餐饮、交通和门票预算。",
+      "operation_id": "research:budget:5a1e29e3fdc4",
+      "attempt": 1,
+      "error": ""
+    }
+  },
+  "evidence": [
+    "ev-official-museum",
+    "ev-transport",
+    "ev-user-brief"
+  ],
+  "claims": [
+    "museum-hours-official",
+    "museum-reservation-official",
+    "transport-metro",
+    "walk-limit",
+    "budget-total"
+  ]
+}

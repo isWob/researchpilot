@@ -1,0 +1,15 @@
+{
+  "metric_notes": {
+    "claim_support_rate": "由独立模型核验员判断，不是人工金标准准确率",
+    "citation_precision": "输出引用 ID 存在且属于已核验 Claim 的比例",
+    "evidence_link_coverage": "带至少一个本任务证据 ID 的 Claim 比例"
+  },
+  "claims_total": 2,
+  "claims_supported": 2,
+  "claim_support_rate": 1.0,
+  "claims_with_evidence": 2,
+  "evidence_link_coverage": 1.0,
+  "output_citations": 1,
+  "valid_output_citations": 1,
+  "citation_precision": 1.0
+}

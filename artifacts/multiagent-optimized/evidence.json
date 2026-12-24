@@ -1,0 +1,22 @@
+[
+  {
+    "id": "E2dedc84889f0",
+    "source_id": "demo-source-6a80d9c5.example.org",
+    "title": "演示来源：独立来源 交叉核对",
+    "url": "https://demo-source-6a80d9c5.example.org/research",
+    "retrieved_at": "2026-12-24T02:05:41.164331+00:00",
+    "excerpt": "这是固定演示语料，支持研究子问题：独立来源 交叉核对。它不代表真实网页搜索结果。",
+    "retrieved_by": "source_independent",
+    "search_score": 0.9
+  },
+  {
+    "id": "E488099347c64",
+    "source_id": "demo-source-20c32f9e.example.org",
+    "title": "演示来源：一手来源 官方技术说明",
+    "url": "https://demo-source-20c32f9e.example.org/research",
+    "retrieved_at": "2026-12-24T02:05:41.163040+00:00",
+    "excerpt": "这是固定演示语料，支持研究子问题：一手来源 官方技术说明。它不代表真实网页搜索结果。",
+    "retrieved_by": "source_primary",
+    "search_score": 0.9
+  }
+]

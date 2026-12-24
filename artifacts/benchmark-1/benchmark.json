@@ -1,0 +1,36 @@
+[
+  {
+    "scenario": "normal",
+    "output": "projects\\researchpilot\\artifacts\\benchmark-1\\normal",
+    "status": "completed",
+    "task_success_rate": 1.0,
+    "evidence_coverage": 1.0,
+    "budget_used": 7,
+    "cache_hits": 0,
+    "failure_categories": {}
+  },
+  {
+    "scenario": "unknown-result-recovery",
+    "output": "projects\\researchpilot\\artifacts\\benchmark-1\\unknown-result-recovery",
+    "status": "completed",
+    "task_success_rate": 1.0,
+    "evidence_coverage": 1.0,
+    "budget_used": 7,
+    "cache_hits": 1,
+    "failure_categories": {
+      "task_unknown": 1
+    }
+  },
+  {
+    "scenario": "budget-three",
+    "output": "projects\\researchpilot\\artifacts\\benchmark-1\\budget-three",
+    "status": "budget_exceeded",
+    "task_success_rate": 0.4286,
+    "evidence_coverage": 1.0,
+    "budget_used": 3,
+    "cache_hits": 0,
+    "failure_categories": {
+      "budget_exhausted": 2
+    }
+  }
+]

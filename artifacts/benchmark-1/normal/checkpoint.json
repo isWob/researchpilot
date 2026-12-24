@@ -1,0 +1,1051 @@
+{
+  "run_id": "normal",
+  "question": "为一名游客规划杭州两日文化行程，预算约 1500 元，每天步行不超过 8 公里。",
+  "tasks": {
+    "official_museum": {
+      "id": "official_museum",
+      "title": "核对官方博物馆信息",
+      "goal": "取得浙江省博物馆开放时间和个人预约要求的第一方来源",
+      "depends_on": [],
+      "priority": 10,
+      "cost": 1,
+      "expected_sources": [
+        "zjmuseum-official"
+      ],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "transport": {
+      "id": "transport",
+      "title": "核对公共交通与步行",
+      "goal": "取得龙翔桥到文化景点的公共交通和步行估计",
+      "depends_on": [],
+      "priority": 20,
+      "cost": 1,
+      "expected_sources": [
+        "hangzhou-transport"
+      ],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "budget": {
+      "id": "budget",
+      "title": "拆分预算约束",
+      "goal": "把用户给出的预算拆成住宿、餐饮、交通和门票上限",
+      "depends_on": [],
+      "priority": 30,
+      "cost": 1,
+      "expected_sources": [
+        "user-brief"
+      ],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "community_check": {
+      "id": "community_check",
+      "title": "交叉核对开放时间",
+      "goal": "寻找第二来源，主动暴露可能的开放时间冲突",
+      "depends_on": [],
+      "priority": 40,
+      "cost": 1,
+      "expected_sources": [
+        "hangzhou-blog"
+      ],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "compare": {
+      "id": "compare",
+      "title": "比较并标注冲突",
+      "goal": "比较第一方与第二方信息，保留冲突而不是静默覆盖",
+      "depends_on": [
+        "official_museum",
+        "community_check"
+      ],
+      "priority": 50,
+      "cost": 1,
+      "expected_sources": [],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "synthesis": {
+      "id": "synthesis",
+      "title": "生成有证据的行程方案",
+      "goal": "结合交通、预算和已核对的开放时间生成两日方案",
+      "depends_on": [
+        "transport",
+        "budget",
+        "compare"
+      ],
+      "priority": 60,
+      "cost": 1,
+      "expected_sources": [],
+      "required": true,
+      "failure_mode": "none"
+    },
+    "audit": {
+      "id": "audit",
+      "title": "验收证据和停止条件",
+      "goal": "检查每个关键结论是否有来源，报告冲突与未知项",
+      "depends_on": [
+        "synthesis"
+      ],
+      "priority": 70,
+      "cost": 1,
+      "expected_sources": [],
+      "required": true,
+      "failure_mode": "none"
+    }
+  },
+  "results": {
+    "official_museum": {
+      "task_id": "official_museum",
+      "status": "completed",
+      "operation_id": "research:official_museum:fd68959730bb",
+      "answer": "已取得第一方开放时间和预约规则。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        }
+      ],
+      "claims": [
+        {
+          "id": "museum-hours-official",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "开放时间",
+          "value": "09:00-17:00（周一闭馆）",
+          "statement": "官方页面显示开放日 09:00-17:00，周一闭馆。",
+          "evidence_ids": [
+            "ev-official-museum"
+          ],
+          "status": "conflict"
+        },
+        {
+          "id": "museum-reservation-official",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "个人预约",
+          "value": "个人无需预约",
+          "statement": "官方页面说明个人参观无需预约，团队需要预约。",
+          "evidence_ids": [
+            "ev-official-museum"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 90
+    },
+    "transport": {
+      "task_id": "transport",
+      "status": "completed",
+      "operation_id": "research:transport:04c3a7908178",
+      "answer": "已取得交通方式，并保留步行上限。",
+      "evidence": [
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        }
+      ],
+      "claims": [
+        {
+          "id": "transport-metro",
+          "subject": "龙翔桥到孤山馆区",
+          "predicate": "公共交通",
+          "value": "地铁 1 号线至龙翔桥后步行接驳",
+          "statement": "交通资料建议以地铁为主，并把步行段单独计入。",
+          "evidence_ids": [
+            "ev-transport"
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "walk-limit",
+          "subject": "本次行程",
+          "predicate": "步行上限",
+          "value": "8 公里/天",
+          "statement": "用户约束要求每天步行不超过 8 公里。",
+          "evidence_ids": [
+            "ev-transport"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 70
+    },
+    "budget": {
+      "task_id": "budget",
+      "status": "completed",
+      "operation_id": "research:budget:5a1e29e3fdc4",
+      "answer": "已拆分住宿、餐饮、交通和门票预算。",
+      "evidence": [
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        }
+      ],
+      "claims": [
+        {
+          "id": "budget-total",
+          "subject": "本次行程",
+          "predicate": "总预算",
+          "value": "约 1500 元",
+          "statement": "用户约束中的总预算约为 1500 元，不包含往返杭州的大交通。",
+          "evidence_ids": [
+            "ev-user-brief"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 40
+    },
+    "community_check": {
+      "task_id": "community_check",
+      "status": "completed",
+      "operation_id": "research:community_check:69cff32ffeaa",
+      "answer": "第二来源与官方时间存在差异，已保留为冲突证据。",
+      "evidence": [
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [
+        {
+          "id": "museum-hours-community",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "开放时间",
+          "value": "09:30-16:30（周一闭馆）",
+          "statement": "旅游资讯站给出不同的停止入馆时间，需回到官方页面确认。",
+          "evidence_ids": [
+            "ev-community"
+          ],
+          "status": "conflict"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 80
+    },
+    "compare": {
+      "task_id": "compare",
+      "status": "completed",
+      "operation_id": "research:compare:f5cedd701b9c",
+      "answer": "官方与旅游资讯站的入馆时间不一致，方案采用官方信息并提示出发前复核。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 35
+    },
+    "synthesis": {
+      "task_id": "synthesis",
+      "status": "completed",
+      "operation_id": "research:synthesis:bbc5b762686f",
+      "answer": "第 1 天安排浙江省博物馆与西湖文化景点，第 2 天安排灵隐片区和河坊街，每天保留休息时段，步行超限时改用公交或地铁。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [
+        {
+          "id": "itinerary-plan",
+          "subject": "杭州两日文化行程",
+          "predicate": "可执行方案",
+          "value": "以龙翔桥为起点，上午博物馆、下午西湖文化景点，公共交通优先",
+          "statement": "方案绑定已取得的博物馆、交通和预算证据，冲突项列为出发前确认。",
+          "evidence_ids": [
+            "ev-official-museum",
+            "ev-transport",
+            "ev-user-brief",
+            "ev-community"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 110
+    },
+    "audit": {
+      "task_id": "audit",
+      "status": "completed",
+      "operation_id": "research:audit:f0f1a0bfac9b",
+      "answer": "验收完成：关键结论均有证据，开放时间冲突已显式披露，未发现无来源断言。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 25
+    }
+  },
+  "evidence": {
+    "ev-official-museum": {
+      "id": "ev-official-museum",
+      "source_id": "zjmuseum-official",
+      "title": "浙江省博物馆参观须知",
+      "url": "https://www.zhejiangmuseum.com/visit",
+      "version": "2026-12-01",
+      "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+      "facts": {
+        "开放时间": "09:00-17:00（周一闭馆）",
+        "个人预约": "个人无需预约"
+      },
+      "trust": 0.98,
+      "retrieved_by": "official_museum"
+    },
+    "ev-transport": {
+      "id": "ev-transport",
+      "source_id": "hangzhou-transport",
+      "title": "杭州公共交通资料",
+      "url": "https://www.hzbus.com.cn/guide",
+      "version": "2026-11-20",
+      "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+      "facts": {
+        "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+        "步行上限": "8 公里/天"
+      },
+      "trust": 0.9,
+      "retrieved_by": "transport"
+    },
+    "ev-user-brief": {
+      "id": "ev-user-brief",
+      "source_id": "user-brief",
+      "title": "用户行程约束",
+      "url": "local://task-brief",
+      "version": "input-v1",
+      "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+      "facts": {
+        "总预算": "约 1500 元"
+      },
+      "trust": 1.0,
+      "retrieved_by": "budget"
+    },
+    "ev-community": {
+      "id": "ev-community",
+      "source_id": "hangzhou-blog",
+      "title": "杭州景点旅游资讯",
+      "url": "https://example.org/hangzhou-guide",
+      "version": "2026-10-15",
+      "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+      "facts": {
+        "开放时间": "09:30-16:30（周一闭馆）"
+      },
+      "trust": 0.55,
+      "retrieved_by": "community_check"
+    }
+  },
+  "claims": {
+    "museum-hours-official": {
+      "id": "museum-hours-official",
+      "subject": "浙江省博物馆孤山馆区",
+      "predicate": "开放时间",
+      "value": "09:00-17:00（周一闭馆）",
+      "statement": "官方页面显示开放日 09:00-17:00，周一闭馆。",
+      "evidence_ids": [
+        "ev-official-museum"
+      ],
+      "status": "conflict"
+    },
+    "museum-reservation-official": {
+      "id": "museum-reservation-official",
+      "subject": "浙江省博物馆孤山馆区",
+      "predicate": "个人预约",
+      "value": "个人无需预约",
+      "statement": "官方页面说明个人参观无需预约，团队需要预约。",
+      "evidence_ids": [
+        "ev-official-museum"
+      ],
+      "status": "supported"
+    },
+    "transport-metro": {
+      "id": "transport-metro",
+      "subject": "龙翔桥到孤山馆区",
+      "predicate": "公共交通",
+      "value": "地铁 1 号线至龙翔桥后步行接驳",
+      "statement": "交通资料建议以地铁为主，并把步行段单独计入。",
+      "evidence_ids": [
+        "ev-transport"
+      ],
+      "status": "supported"
+    },
+    "walk-limit": {
+      "id": "walk-limit",
+      "subject": "本次行程",
+      "predicate": "步行上限",
+      "value": "8 公里/天",
+      "statement": "用户约束要求每天步行不超过 8 公里。",
+      "evidence_ids": [
+        "ev-transport"
+      ],
+      "status": "supported"
+    },
+    "budget-total": {
+      "id": "budget-total",
+      "subject": "本次行程",
+      "predicate": "总预算",
+      "value": "约 1500 元",
+      "statement": "用户约束中的总预算约为 1500 元，不包含往返杭州的大交通。",
+      "evidence_ids": [
+        "ev-user-brief"
+      ],
+      "status": "supported"
+    },
+    "museum-hours-community": {
+      "id": "museum-hours-community",
+      "subject": "浙江省博物馆孤山馆区",
+      "predicate": "开放时间",
+      "value": "09:30-16:30（周一闭馆）",
+      "statement": "旅游资讯站给出不同的停止入馆时间，需回到官方页面确认。",
+      "evidence_ids": [
+        "ev-community"
+      ],
+      "status": "conflict"
+    },
+    "itinerary-plan": {
+      "id": "itinerary-plan",
+      "subject": "杭州两日文化行程",
+      "predicate": "可执行方案",
+      "value": "以龙翔桥为起点，上午博物馆、下午西湖文化景点，公共交通优先",
+      "statement": "方案绑定已取得的博物馆、交通和预算证据，冲突项列为出发前确认。",
+      "evidence_ids": [
+        "ev-official-museum",
+        "ev-transport",
+        "ev-user-brief",
+        "ev-community"
+      ],
+      "status": "supported"
+    }
+  },
+  "operation_cache": {
+    "research:official_museum:fd68959730bb": {
+      "task_id": "official_museum",
+      "status": "completed",
+      "operation_id": "research:official_museum:fd68959730bb",
+      "answer": "已取得第一方开放时间和预约规则。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        }
+      ],
+      "claims": [
+        {
+          "id": "museum-hours-official",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "开放时间",
+          "value": "09:00-17:00（周一闭馆）",
+          "statement": "官方页面显示开放日 09:00-17:00，周一闭馆。",
+          "evidence_ids": [
+            "ev-official-museum"
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "museum-reservation-official",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "个人预约",
+          "value": "个人无需预约",
+          "statement": "官方页面说明个人参观无需预约，团队需要预约。",
+          "evidence_ids": [
+            "ev-official-museum"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 90
+    },
+    "research:transport:04c3a7908178": {
+      "task_id": "transport",
+      "status": "completed",
+      "operation_id": "research:transport:04c3a7908178",
+      "answer": "已取得交通方式，并保留步行上限。",
+      "evidence": [
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        }
+      ],
+      "claims": [
+        {
+          "id": "transport-metro",
+          "subject": "龙翔桥到孤山馆区",
+          "predicate": "公共交通",
+          "value": "地铁 1 号线至龙翔桥后步行接驳",
+          "statement": "交通资料建议以地铁为主，并把步行段单独计入。",
+          "evidence_ids": [
+            "ev-transport"
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "walk-limit",
+          "subject": "本次行程",
+          "predicate": "步行上限",
+          "value": "8 公里/天",
+          "statement": "用户约束要求每天步行不超过 8 公里。",
+          "evidence_ids": [
+            "ev-transport"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 70
+    },
+    "research:budget:5a1e29e3fdc4": {
+      "task_id": "budget",
+      "status": "completed",
+      "operation_id": "research:budget:5a1e29e3fdc4",
+      "answer": "已拆分住宿、餐饮、交通和门票预算。",
+      "evidence": [
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        }
+      ],
+      "claims": [
+        {
+          "id": "budget-total",
+          "subject": "本次行程",
+          "predicate": "总预算",
+          "value": "约 1500 元",
+          "statement": "用户约束中的总预算约为 1500 元，不包含往返杭州的大交通。",
+          "evidence_ids": [
+            "ev-user-brief"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 40
+    },
+    "research:community_check:69cff32ffeaa": {
+      "task_id": "community_check",
+      "status": "completed",
+      "operation_id": "research:community_check:69cff32ffeaa",
+      "answer": "第二来源与官方时间存在差异，已保留为冲突证据。",
+      "evidence": [
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [
+        {
+          "id": "museum-hours-community",
+          "subject": "浙江省博物馆孤山馆区",
+          "predicate": "开放时间",
+          "value": "09:30-16:30（周一闭馆）",
+          "statement": "旅游资讯站给出不同的停止入馆时间，需回到官方页面确认。",
+          "evidence_ids": [
+            "ev-community"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 80
+    },
+    "research:compare:f5cedd701b9c": {
+      "task_id": "compare",
+      "status": "completed",
+      "operation_id": "research:compare:f5cedd701b9c",
+      "answer": "官方与旅游资讯站的入馆时间不一致，方案采用官方信息并提示出发前复核。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 35
+    },
+    "research:synthesis:bbc5b762686f": {
+      "task_id": "synthesis",
+      "status": "completed",
+      "operation_id": "research:synthesis:bbc5b762686f",
+      "answer": "第 1 天安排浙江省博物馆与西湖文化景点，第 2 天安排灵隐片区和河坊街，每天保留休息时段，步行超限时改用公交或地铁。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [
+        {
+          "id": "itinerary-plan",
+          "subject": "杭州两日文化行程",
+          "predicate": "可执行方案",
+          "value": "以龙翔桥为起点，上午博物馆、下午西湖文化景点，公共交通优先",
+          "statement": "方案绑定已取得的博物馆、交通和预算证据，冲突项列为出发前确认。",
+          "evidence_ids": [
+            "ev-official-museum",
+            "ev-transport",
+            "ev-user-brief",
+            "ev-community"
+          ],
+          "status": "supported"
+        }
+      ],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 110
+    },
+    "research:audit:f0f1a0bfac9b": {
+      "task_id": "audit",
+      "status": "completed",
+      "operation_id": "research:audit:f0f1a0bfac9b",
+      "answer": "验收完成：关键结论均有证据，开放时间冲突已显式披露，未发现无来源断言。",
+      "evidence": [
+        {
+          "id": "ev-official-museum",
+          "source_id": "zjmuseum-official",
+          "title": "浙江省博物馆参观须知",
+          "url": "https://www.zhejiangmuseum.com/visit",
+          "version": "2026-12-01",
+          "excerpt": "开放日 09:00-17:00，16:30停止入馆，周一闭馆，个人无需预约。",
+          "facts": {
+            "开放时间": "09:00-17:00（周一闭馆）",
+            "个人预约": "个人无需预约"
+          },
+          "trust": 0.98,
+          "retrieved_by": "official_museum"
+        },
+        {
+          "id": "ev-transport",
+          "source_id": "hangzhou-transport",
+          "title": "杭州公共交通资料",
+          "url": "https://www.hzbus.com.cn/guide",
+          "version": "2026-11-20",
+          "excerpt": "龙翔桥为地铁换乘和公交接驳点，路线距离需按米数核对。",
+          "facts": {
+            "公共交通": "地铁 1 号线至龙翔桥后步行接驳",
+            "步行上限": "8 公里/天"
+          },
+          "trust": 0.9,
+          "retrieved_by": "transport"
+        },
+        {
+          "id": "ev-user-brief",
+          "source_id": "user-brief",
+          "title": "用户行程约束",
+          "url": "local://task-brief",
+          "version": "input-v1",
+          "excerpt": "两日游，总预算约 1500 元，不含往返杭州大交通。",
+          "facts": {
+            "总预算": "约 1500 元"
+          },
+          "trust": 1.0,
+          "retrieved_by": "budget"
+        },
+        {
+          "id": "ev-community",
+          "source_id": "hangzhou-blog",
+          "title": "杭州景点旅游资讯",
+          "url": "https://example.org/hangzhou-guide",
+          "version": "2026-10-15",
+          "excerpt": "资讯站记录 09:30-16:30，周一闭馆，可能未同步临时调整。",
+          "facts": {
+            "开放时间": "09:30-16:30（周一闭馆）"
+          },
+          "trust": 0.55,
+          "retrieved_by": "community_check"
+        }
+      ],
+      "claims": [],
+      "error": "",
+      "attempt": 1,
+      "cache_hit": false,
+      "simulated_duration_ms": 25
+    }
+  },
+  "attempts": {
+    "official_museum": 1,
+    "transport": 1,
+    "budget": 1,
+    "community_check": 1,
+    "compare": 1,
+    "synthesis": 1,
+    "audit": 1
+  },
+  "used_budget": 7,
+  "budget_limit": 10,
+  "round": 5,
+  "status": "completed",
+  "stopped_reason": "所有必需任务完成",
+  "completed_order": [
+    "official_museum",
+    "transport",
+    "budget",
+    "community_check",
+    "compare",
+    "synthesis",
+    "audit"
+  ],
+  "cache_hits": 0,
+  "trace_count": 27
+}

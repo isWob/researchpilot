@@ -1,0 +1,14 @@
+{"seq": 1, "event": "round_started", "round": 1, "task_id": "", "payload": {"selected": ["official_museum", "transport"]}}
+{"seq": 2, "event": "task_dispatched", "round": 1, "task_id": "official_museum", "payload": {"operation_id": "research:official_museum:fd68959730bb", "attempt": 1, "cost": 1, "budget_used": 1}}
+{"seq": 3, "event": "task_dispatched", "round": 1, "task_id": "transport", "payload": {"operation_id": "research:transport:04c3a7908178", "attempt": 1, "cost": 1, "budget_used": 2}}
+{"seq": 4, "event": "task_observed", "round": 1, "task_id": "official_museum", "payload": {"status": "completed", "operation_id": "research:official_museum:fd68959730bb", "attempt": 1, "simulated_duration_ms": 90, "local_observe_ms": 0.001, "error": ""}}
+{"seq": 5, "event": "task_observed", "round": 1, "task_id": "transport", "payload": {"status": "completed", "operation_id": "research:transport:04c3a7908178", "attempt": 1, "simulated_duration_ms": 70, "local_observe_ms": 0.001, "error": ""}}
+{"seq": 6, "event": "result_accepted", "round": 1, "task_id": "official_museum", "payload": {"evidence_ids": ["ev-official-museum"], "claim_ids": ["museum-hours-official", "museum-reservation-official"], "answer": "已取得第一方开放时间和预约规则。"}}
+{"seq": 7, "event": "result_accepted", "round": 1, "task_id": "transport", "payload": {"evidence_ids": ["ev-transport"], "claim_ids": ["transport-metro", "walk-limit"], "answer": "已取得交通方式，并保留步行上限。"}}
+{"seq": 8, "event": "budget_exhausted", "round": 1, "task_id": "community_check", "payload": {"required": 1, "remaining": 1}}
+{"seq": 9, "event": "round_started", "round": 2, "task_id": "", "payload": {"selected": ["budget"]}}
+{"seq": 10, "event": "task_dispatched", "round": 2, "task_id": "budget", "payload": {"operation_id": "research:budget:5a1e29e3fdc4", "attempt": 1, "cost": 1, "budget_used": 3}}
+{"seq": 11, "event": "task_observed", "round": 2, "task_id": "budget", "payload": {"status": "completed", "operation_id": "research:budget:5a1e29e3fdc4", "attempt": 1, "simulated_duration_ms": 40, "local_observe_ms": 0.001, "error": ""}}
+{"seq": 12, "event": "result_accepted", "round": 2, "task_id": "budget", "payload": {"evidence_ids": ["ev-user-brief"], "claim_ids": ["budget-total"], "answer": "已拆分住宿、餐饮、交通和门票预算。"}}
+{"seq": 13, "event": "budget_exhausted", "round": 2, "task_id": "community_check", "payload": {"required": 1, "remaining": 0}}
+{"seq": 14, "event": "run_stopped", "round": 2, "task_id": "", "payload": {"status": "budget_exceeded", "reason": "没有足够预算派发下一个任务"}}

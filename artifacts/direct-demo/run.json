@@ -1,0 +1,82 @@
+{
+  "run_id": "direct-demo",
+  "question": "为一名游客规划杭州两日文化行程，预算约 1500 元，每天步行不超过 8 公里。",
+  "status": "completed",
+  "stopped_reason": "所有必需任务完成",
+  "rounds": 5,
+  "completed_order": [
+    "official_museum",
+    "transport",
+    "budget",
+    "community_check",
+    "compare",
+    "synthesis",
+    "audit"
+  ],
+  "results": {
+    "official_museum": {
+      "status": "completed",
+      "answer": "已取得第一方开放时间和预约规则。",
+      "operation_id": "research:official_museum:fd68959730bb",
+      "attempt": 1,
+      "error": ""
+    },
+    "transport": {
+      "status": "completed",
+      "answer": "已取得交通方式，并保留步行上限。",
+      "operation_id": "research:transport:04c3a7908178",
+      "attempt": 1,
+      "error": ""
+    },
+    "budget": {
+      "status": "completed",
+      "answer": "已拆分住宿、餐饮、交通和门票预算。",
+      "operation_id": "research:budget:5a1e29e3fdc4",
+      "attempt": 1,
+      "error": ""
+    },
+    "community_check": {
+      "status": "completed",
+      "answer": "第二来源与官方时间存在差异，已保留为冲突证据。",
+      "operation_id": "research:community_check:69cff32ffeaa",
+      "attempt": 1,
+      "error": ""
+    },
+    "compare": {
+      "status": "completed",
+      "answer": "官方与旅游资讯站的入馆时间不一致，方案采用官方信息并提示出发前复核。",
+      "operation_id": "research:compare:f5cedd701b9c",
+      "attempt": 1,
+      "error": ""
+    },
+    "synthesis": {
+      "status": "completed",
+      "answer": "第 1 天安排浙江省博物馆与西湖文化景点，第 2 天安排灵隐片区和河坊街，每天保留休息时段，步行超限时改用公交或地铁。",
+      "operation_id": "research:synthesis:bbc5b762686f",
+      "attempt": 1,
+      "error": ""
+    },
+    "audit": {
+      "status": "completed",
+      "answer": "验收完成：关键结论均有证据，开放时间冲突已显式披露，未发现无来源断言。",
+      "operation_id": "research:audit:f0f1a0bfac9b",
+      "attempt": 1,
+      "error": ""
+    }
+  },
+  "evidence": [
+    "ev-official-museum",
+    "ev-transport",
+    "ev-user-brief",
+    "ev-community"
+  ],
+  "claims": [
+    "museum-hours-official",
+    "museum-reservation-official",
+    "transport-metro",
+    "walk-limit",
+    "budget-total",
+    "museum-hours-community",
+    "itinerary-plan"
+  ]
+}

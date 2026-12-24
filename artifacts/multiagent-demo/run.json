@@ -1,0 +1,116 @@
+{
+  "run_id": "multiagent-demo",
+  "status": "completed",
+  "question": "演示研究问题：如何让多 Agent 研究流程留下可核查的执行记录？",
+  "answer": "在固定演示流程中，研究主管分解问题，研究员并行获取来源，核验员检查证据，写作员使用已核验 Claim [E488099347c64]。这段输出用于展示控制流，不是事实研究答案。",
+  "plan": [
+    {
+      "id": "source_primary",
+      "focus": "查找一手资料和官方技术说明",
+      "search_query": "一手来源 官方技术说明"
+    },
+    {
+      "id": "source_independent",
+      "focus": "查找独立来源并交叉核对核心事实",
+      "search_query": "独立来源 交叉核对"
+    }
+  ],
+  "agents": [
+    {
+      "role": "researcher",
+      "task_id": "source_primary",
+      "status": "completed",
+      "evidence_count": 1,
+      "claim_count": 1,
+      "error": null
+    },
+    {
+      "role": "researcher",
+      "task_id": "source_independent",
+      "status": "completed",
+      "evidence_count": 1,
+      "claim_count": 1,
+      "error": null
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E2dedc84889f0",
+      "source_id": "demo-source-6a80d9c5.example.org",
+      "title": "演示来源：独立来源 交叉核对",
+      "url": "https://demo-source-6a80d9c5.example.org/research",
+      "retrieved_at": "2026-12-23T06:54:44.061042+00:00",
+      "excerpt": "这是固定演示语料，支持研究子问题：独立来源 交叉核对。它不代表真实网页搜索结果。",
+      "retrieved_by": "source_independent",
+      "search_score": 0.9
+    },
+    {
+      "id": "E488099347c64",
+      "source_id": "demo-source-20c32f9e.example.org",
+      "title": "演示来源：一手来源 官方技术说明",
+      "url": "https://demo-source-20c32f9e.example.org/research",
+      "retrieved_at": "2026-12-23T06:54:44.060263+00:00",
+      "excerpt": "这是固定演示语料，支持研究子问题：一手来源 官方技术说明。它不代表真实网页搜索结果。",
+      "retrieved_by": "source_primary",
+      "search_score": 0.9
+    }
+  ],
+  "claims": [
+    {
+      "id": "source_primary-c1",
+      "task_id": "source_primary",
+      "statement": "演示来源支持该子问题中的核心事实，但此内容不是实际网页结论。",
+      "evidence_ids": [
+        "E488099347c64"
+      ]
+    },
+    {
+      "id": "source_independent-c1",
+      "task_id": "source_independent",
+      "statement": "演示来源支持该子问题中的核心事实，但此内容不是实际网页结论。",
+      "evidence_ids": [
+        "E2dedc84889f0"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "claim_id": "source_primary-c1",
+      "verdict": "supported",
+      "reason": "固定演示资料与 Claim 相符。",
+      "evidence_ids": [
+        "E488099347c64"
+      ]
+    },
+    {
+      "claim_id": "source_independent-c1",
+      "verdict": "supported",
+      "reason": "固定演示资料与 Claim 相符。",
+      "evidence_ids": [
+        "E2dedc84889f0"
+      ]
+    }
+  ],
+  "model_calls": 7,
+  "max_model_calls": 16,
+  "search_calls": 2,
+  "max_search_calls": 4,
+  "usage": [],
+  "elapsed_seconds": 0.013,
+  "error": null,
+  "metrics": {
+    "metric_notes": {
+      "claim_support_rate": "由独立模型核验员判断，不是人工金标准准确率",
+      "citation_precision": "输出引用 ID 存在且属于已核验 Claim 的比例",
+      "evidence_link_coverage": "带至少一个本任务证据 ID 的 Claim 比例"
+    },
+    "claims_total": 2,
+    "claims_supported": 2,
+    "claim_support_rate": 1.0,
+    "claims_with_evidence": 2,
+    "evidence_link_coverage": 1.0,
+    "output_citations": 1,
+    "valid_output_citations": 1,
+    "citation_precision": 1.0
+  }
+}

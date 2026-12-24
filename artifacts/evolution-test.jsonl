@@ -1,0 +1,1 @@
+{"messages": [{"role": "user", "content": "演示研究问题：如何让多 Agent 研究流程留下可核查的执行记录？"}, {"role": "assistant", "content": "在固定演示流程中，研究主管分解问题，研究员并行获取来源，核验员检查证据，写作员使用已核验 Claim [E488099347c64]。这段输出用于展示控制流，不是事实研究答案。"}], "metadata": {"example_id": "043b9ab3f9584eadb6eb402d23ea956e", "failure_category": "completed", "policy_version": "live-v1"}}

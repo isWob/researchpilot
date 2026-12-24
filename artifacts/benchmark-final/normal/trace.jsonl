@@ -1,0 +1,27 @@
+{"seq": 1, "event": "round_started", "round": 1, "task_id": "", "payload": {"selected": ["official_museum", "transport"]}}
+{"seq": 2, "event": "task_dispatched", "round": 1, "task_id": "official_museum", "payload": {"operation_id": "research:official_museum:fd68959730bb", "attempt": 1, "cost": 1, "budget_used": 1}}
+{"seq": 3, "event": "task_dispatched", "round": 1, "task_id": "transport", "payload": {"operation_id": "research:transport:04c3a7908178", "attempt": 1, "cost": 1, "budget_used": 2}}
+{"seq": 4, "event": "task_observed", "round": 1, "task_id": "official_museum", "payload": {"status": "completed", "operation_id": "research:official_museum:fd68959730bb", "attempt": 1, "simulated_duration_ms": 90, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 5, "event": "task_observed", "round": 1, "task_id": "transport", "payload": {"status": "completed", "operation_id": "research:transport:04c3a7908178", "attempt": 1, "simulated_duration_ms": 70, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 6, "event": "result_accepted", "round": 1, "task_id": "official_museum", "payload": {"evidence_ids": ["ev-official-museum"], "claim_ids": ["museum-hours-official", "museum-reservation-official"], "answer": "已取得第一方开放时间和预约规则。"}}
+{"seq": 7, "event": "result_accepted", "round": 1, "task_id": "transport", "payload": {"evidence_ids": ["ev-transport"], "claim_ids": ["transport-metro", "walk-limit"], "answer": "已取得交通方式，并保留步行上限。"}}
+{"seq": 8, "event": "round_started", "round": 2, "task_id": "", "payload": {"selected": ["budget", "community_check"]}}
+{"seq": 9, "event": "task_dispatched", "round": 2, "task_id": "budget", "payload": {"operation_id": "research:budget:5a1e29e3fdc4", "attempt": 1, "cost": 1, "budget_used": 3}}
+{"seq": 10, "event": "task_dispatched", "round": 2, "task_id": "community_check", "payload": {"operation_id": "research:community_check:69cff32ffeaa", "attempt": 1, "cost": 1, "budget_used": 4}}
+{"seq": 11, "event": "task_observed", "round": 2, "task_id": "budget", "payload": {"status": "completed", "operation_id": "research:budget:5a1e29e3fdc4", "attempt": 1, "simulated_duration_ms": 40, "local_observe_ms": 0.003, "error": ""}}
+{"seq": 12, "event": "task_observed", "round": 2, "task_id": "community_check", "payload": {"status": "completed", "operation_id": "research:community_check:69cff32ffeaa", "attempt": 1, "simulated_duration_ms": 80, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 13, "event": "result_accepted", "round": 2, "task_id": "budget", "payload": {"evidence_ids": ["ev-user-brief"], "claim_ids": ["budget-total"], "answer": "已拆分住宿、餐饮、交通和门票预算。"}}
+{"seq": 14, "event": "result_accepted", "round": 2, "task_id": "community_check", "payload": {"evidence_ids": ["ev-community"], "claim_ids": ["museum-hours-community"], "answer": "第二来源与官方时间存在差异，已保留为冲突证据。"}}
+{"seq": 15, "event": "round_started", "round": 3, "task_id": "", "payload": {"selected": ["compare"]}}
+{"seq": 16, "event": "task_dispatched", "round": 3, "task_id": "compare", "payload": {"operation_id": "research:compare:f5cedd701b9c", "attempt": 1, "cost": 1, "budget_used": 5}}
+{"seq": 17, "event": "task_observed", "round": 3, "task_id": "compare", "payload": {"status": "completed", "operation_id": "research:compare:f5cedd701b9c", "attempt": 1, "simulated_duration_ms": 35, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 18, "event": "result_accepted", "round": 3, "task_id": "compare", "payload": {"evidence_ids": ["ev-official-museum", "ev-transport", "ev-user-brief", "ev-community"], "claim_ids": [], "answer": "官方与旅游资讯站的入馆时间不一致，方案采用官方信息并提示出发前复核。"}}
+{"seq": 19, "event": "round_started", "round": 4, "task_id": "", "payload": {"selected": ["synthesis"]}}
+{"seq": 20, "event": "task_dispatched", "round": 4, "task_id": "synthesis", "payload": {"operation_id": "research:synthesis:bbc5b762686f", "attempt": 1, "cost": 1, "budget_used": 6}}
+{"seq": 21, "event": "task_observed", "round": 4, "task_id": "synthesis", "payload": {"status": "completed", "operation_id": "research:synthesis:bbc5b762686f", "attempt": 1, "simulated_duration_ms": 110, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 22, "event": "result_accepted", "round": 4, "task_id": "synthesis", "payload": {"evidence_ids": ["ev-official-museum", "ev-transport", "ev-user-brief", "ev-community"], "claim_ids": ["itinerary-plan"], "answer": "第 1 天安排浙江省博物馆与西湖文化景点，第 2 天安排灵隐片区和河坊街，每天保留休息时段，步行超限时改用公交或地铁。"}}
+{"seq": 23, "event": "round_started", "round": 5, "task_id": "", "payload": {"selected": ["audit"]}}
+{"seq": 24, "event": "task_dispatched", "round": 5, "task_id": "audit", "payload": {"operation_id": "research:audit:f0f1a0bfac9b", "attempt": 1, "cost": 1, "budget_used": 7}}
+{"seq": 25, "event": "task_observed", "round": 5, "task_id": "audit", "payload": {"status": "completed", "operation_id": "research:audit:f0f1a0bfac9b", "attempt": 1, "simulated_duration_ms": 25, "local_observe_ms": 0.002, "error": ""}}
+{"seq": 26, "event": "result_accepted", "round": 5, "task_id": "audit", "payload": {"evidence_ids": ["ev-official-museum", "ev-transport", "ev-user-brief", "ev-community"], "claim_ids": [], "answer": "验收完成：关键结论均有证据，开放时间冲突已显式披露，未发现无来源断言。"}}
+{"seq": 27, "event": "run_stopped", "round": 5, "task_id": "", "payload": {"status": "completed", "reason": "所有必需任务完成"}}

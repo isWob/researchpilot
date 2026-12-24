@@ -1,0 +1,40 @@
+{
+  "metric_definitions": {
+    "task_success_rate": "required tasks completed / required tasks",
+    "evidence_coverage": "claims with at least one evidence id / all claims",
+    "source_precision": "expected source IDs observed / observed source IDs",
+    "conflict_count": "distinct subject/predicate groups with >1 value",
+    "budget_utilization": "used budget / configured budget"
+  },
+  "task_success_rate": 0.4286,
+  "tasks_completed": 3,
+  "tasks_required": 7,
+  "evidence_coverage": 1.0,
+  "claims_total": 5,
+  "unsupported_claims": 0,
+  "source_precision": 1.0,
+  "source_precision_denominator": 3,
+  "expected_sources": [
+    "hangzhou-blog",
+    "hangzhou-transport",
+    "user-brief",
+    "zjmuseum-official"
+  ],
+  "observed_sources": [
+    "hangzhou-transport",
+    "user-brief",
+    "zjmuseum-official"
+  ],
+  "conflict_count": 0,
+  "conflicts": [],
+  "dispatch_count": 3,
+  "cache_hits": 0,
+  "budget_used": 3,
+  "budget_limit": 3,
+  "budget_utilization": 1.0,
+  "failure_categories": {
+    "budget_exhausted": 2
+  },
+  "status": "budget_exceeded",
+  "stopped_reason": "没有足够预算派发下一个任务"
+}

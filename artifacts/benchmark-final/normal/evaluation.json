@@ -1,0 +1,62 @@
+{
+  "metric_definitions": {
+    "task_success_rate": "required tasks completed / required tasks",
+    "evidence_coverage": "claims with at least one evidence id / all claims",
+    "source_precision": "expected source IDs observed / observed source IDs",
+    "conflict_count": "distinct subject/predicate groups with >1 value",
+    "budget_utilization": "used budget / configured budget"
+  },
+  "task_success_rate": 1.0,
+  "tasks_completed": 7,
+  "tasks_required": 7,
+  "evidence_coverage": 1.0,
+  "claims_total": 7,
+  "unsupported_claims": 0,
+  "source_precision": 1.0,
+  "source_precision_denominator": 4,
+  "expected_sources": [
+    "hangzhou-blog",
+    "hangzhou-transport",
+    "user-brief",
+    "zjmuseum-official"
+  ],
+  "observed_sources": [
+    "hangzhou-blog",
+    "hangzhou-transport",
+    "user-brief",
+    "zjmuseum-official"
+  ],
+  "conflict_count": 1,
+  "conflicts": [
+    {
+      "subject": "浙江省博物馆孤山馆区",
+      "predicate": "开放时间",
+      "claims": [
+        {
+          "id": "museum-hours-official",
+          "value": "09:00-17:00（周一闭馆）",
+          "evidence_ids": [
+            "ev-official-museum"
+          ],
+          "status": "conflict"
+        },
+        {
+          "id": "museum-hours-community",
+          "value": "09:30-16:30（周一闭馆）",
+          "evidence_ids": [
+            "ev-community"
+          ],
+          "status": "conflict"
+        }
+      ]
+    }
+  ],
+  "dispatch_count": 7,
+  "cache_hits": 0,
+  "budget_used": 7,
+  "budget_limit": 10,
+  "budget_utilization": 0.7,
+  "failure_categories": {},
+  "status": "completed",
+  "stopped_reason": "所有必需任务完成"
+}
