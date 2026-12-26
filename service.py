@@ -79,6 +79,7 @@ def research(payload: ResearchRequest,
             raise HTTPException(status_code=502, detail="research run failed; inspect private run artifacts")
         return {"run_id": run_id, "answer": result["answer"],
                 "evidence": result["evidence"], "agents": result["agents"],
+                "report_readiness": result.get("report_readiness"),
                 "usage": result["usage"], "model_calls": result["model_calls"],
                 "search_calls": result["search_calls"]}
     finally:

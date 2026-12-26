@@ -35,6 +35,11 @@ class DeterministicModel:
             ]}, ensure_ascii=False)
             return {"message": {"role": "assistant", "content": content},
                     "finish_reason": "stop", "usage": {}}
+        if "就绪度检查员" in system:
+            content = json.dumps({"ready": True, "gaps": [],
+                                  "reason": "固定演示 Claim 覆盖演示问题。"}, ensure_ascii=False)
+            return {"message": {"role": "assistant", "content": content},
+                    "finish_reason": "stop", "usage": {}}
         if tools:
             tool_messages = [item for item in messages if item.get("role") == "tool"]
             if not tool_messages:

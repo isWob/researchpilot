@@ -19,6 +19,23 @@ class FakeSearch:
                  "content": f"Verified example fact about {query}.", "score": 0.91}]
 
 
+class FailInitialSearch(FakeSearch):
+    def __init__(self):
+        super().__init__()
+        import threading
+        self.lock = threading.Lock()
+
+    def search(self, query: str):
+        with self.lock:
+            self.calls += 1
+            call = self.calls
+        if call <= 2:
+            raise RuntimeError("temporary search outage")
+        slug = f"topic-{call}"
+        return [{"title": f"Source for {query}", "url": f"https://example.test/{slug}",
+                 "content": f"Verified example fact about {query}.", "score": 0.91}]
+
+
 class FakeClient:
     def complete(self, messages, *, tools=None, temperature=0.1):
         system = messages[0]["content"]
@@ -40,6 +57,9 @@ class FakeClient:
             tasks = [{"id": "topic_one", "focus": "核对研究问题的第一项资料", "search_query": "topic one"},
                      {"id": "topic_two", "focus": "核对研究问题的第二项资料", "search_query": "topic two"}]
             content = json.dumps({"tasks": tasks}, ensure_ascii=False)
+        elif "就绪度检查员" in system:
+            content = json.dumps({"ready": True, "gaps": [],
+                                  "reason": "已核验 Claim 覆盖示例问题。"}, ensure_ascii=False)
         elif "事实核验员" in system:
             payload = json.loads(user)
             content = json.dumps({"reviews": [{"claim_id": claim["id"],
@@ -58,6 +78,7 @@ class FollowupClient:
     def __init__(self):
         self.supervisor_calls = 0
         self.fact_check_calls = 0
+        self.readiness_calls = 0
 
     def complete(self, messages, *, tools=None, temperature=0.1):
         system = messages[0]["content"]
@@ -70,6 +91,14 @@ class FollowupClient:
                 {"id": f"{prefix}_two", "focus": "寻找独立资料交叉验证研究主张",
                  "search_query": f"{prefix} source two"},
             ]}, ensure_ascii=False)}, "finish_reason": "stop", "usage": {}}
+        if "就绪度检查员" in system:
+            self.readiness_calls += 1
+            ready = self.supervisor_calls > 1
+            return {"message": {"role": "assistant", "content": json.dumps({
+                "ready": ready,
+                "gaps": [] if ready else ["初轮 Claim 需要独立来源交叉核验。"],
+                "reason": "补充来源后覆盖度达到要求。" if ready else "仍有关键 Claim 未被支持。",
+            }, ensure_ascii=False)}, "finish_reason": "stop", "usage": {}}
         if tools:
             task_text = messages[-1]["content"]
             prior_tools = [item for item in messages if item.get("role") == "tool"]
@@ -99,6 +128,20 @@ class FollowupClient:
 
 
 class LiveAgentTeamTests(unittest.TestCase):
+    def test_all_researchers_failing_triggers_replan_and_partial_result(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "failed-wave-replan"
+            team = LiveResearchTeam(FollowupClient(), FailInitialSearch(), output,
+                                    max_workers=2, max_model_calls=30,
+                                    max_searches=8, max_research_rounds=2)
+            result = team.run("请交叉核对一个研究结论")
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(result["research_rounds"], 2)
+            self.assertTrue(result["report_readiness"]["ready"])
+            trace = (output / "trace.jsonl").read_text(encoding="utf-8")
+            self.assertIn("research_wave_no_evidence", trace)
+            self.assertIn("research_round_started", trace)
+
     def test_researcher_round_replans_when_fact_checker_marks_claim_uncertain(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "replan"

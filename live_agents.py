@@ -186,6 +186,7 @@ class LiveResearchTeam:
         worker_results: list[dict[str, Any]] = []
         claims: list[dict[str, Any]] = []
         reviews: list[dict[str, Any]] = []
+        report_readiness: dict[str, Any] = {"ready": False, "gaps": [], "reason": "尚未评估"}
         claim_validation: dict[str, int] = {"claims_rejected": 0, "orphaned_evidence_links": 0}
         research_rounds = 0
         try:
@@ -195,8 +196,10 @@ class LiveResearchTeam:
             reviews = []
             known_task_ids: set[str] = set()
             completed_task_ids: set[str] = set()
+            previous_gap_context = ""
             for research_round in range(1, self.max_research_rounds + 1):
                 followup = self._followup_context(question, all_claims, reviews) if research_round > 1 else ""
+                followup += previous_gap_context
                 round_plan = self._plan(question, followup=followup,
                                         round_number=research_round,
                                         used_ids=known_task_ids)
@@ -226,18 +229,46 @@ class LiveResearchTeam:
                 claim_validation["orphaned_evidence_links"] += round_validation["orphaned_evidence_links"]
                 reviews = self._verify(question, claims)
                 unresolved = [item for item in reviews if item["verdict"] != "supported"]
+                report_readiness = self._assess_report_readiness(
+                    question, claims, reviews, round_results)
                 self._trace("research_round_finished", "supervisor", round=research_round,
                             claim_count=len(claims), unresolved_count=len(unresolved),
-                            evidence_count=len(self.evidence))
-                if not unresolved:
+                            evidence_count=len(self.evidence),
+                            readiness=report_readiness.get("ready"),
+                            gap_count=len(report_readiness.get("gaps", [])))
+                if report_readiness.get("ready") is True:
+                    break
+                previous_gap_context = (
+                    "\n\n报告准备检查发现以下缺口。请只创建能够补足这些方面的新研究任务，"
+                    "并避免重复已有搜索：\n"
+                    + json.dumps({"readiness_reason": report_readiness.get("reason", ""),
+                                  "gaps": report_readiness.get("gaps", []),
+                                  "task_outcomes": [
+                                      {"task_id": item.get("task_id"),
+                                       "status": item.get("status"),
+                                       "error": item.get("error", "")}
+                                      for item in round_results
+                                      if item.get("status") != "completed"
+                                  ]}, ensure_ascii=False))
+                if self.budget.used >= self.budget.maximum:
+                    self._trace("replan_stopped", "supervisor", round=research_round,
+                                reason="model_budget_exhausted",
+                                unresolved_count=len(unresolved), readiness=False)
                     break
                 if research_round == self.max_research_rounds:
                     self._trace("replan_stopped", "supervisor", round=research_round,
-                                reason="max_research_rounds", unresolved_count=len(unresolved))
+                                reason="max_research_rounds", unresolved_count=len(unresolved),
+                                readiness=report_readiness.get("ready"))
             plan = all_plans
             worker_results = all_worker_results
             report = self._write(question, plan, claims, reviews)
-            status = "completed" if report.strip() else "completed_without_answer"
+            if report and report_readiness.get("ready") is not True:
+                report += ("\n\n## 研究限制与未解决缺口\n"
+                           + "\n".join(f"- {item}" for item in report_readiness.get("gaps", [])[:8]))
+            has_supported_claim = any(
+                item.get("verdict") == "supported" for item in reviews)
+            status = ("completed" if report.strip() and has_supported_claim
+                      else "completed_without_answer")
             error = None
         except Exception as exc:  # noqa: BLE001 - persist a sanitized run-level failure result
             status = "failed"
@@ -255,6 +286,7 @@ class LiveResearchTeam:
                         "error": item.get("error")} for item in worker_results],
             "evidence": sorted(self.evidence.values(), key=lambda item: item["id"]),
             "claims": claims, "reviews": reviews,
+            "report_readiness": report_readiness,
             "model_calls": self.budget.used, "max_model_calls": self.budget.maximum,
             "search_calls": self.search_count, "max_search_calls": self.max_searches,
             "usage": self.usage, "elapsed_seconds": round(time.monotonic() - started, 3),
@@ -300,6 +332,8 @@ class LiveResearchTeam:
             "independent_source_coverage": (round(multiple_source_claims / len(claims), 4)
                                             if claims else 0.0),
             "context_compactions": self.context_compactions,
+            "report_ready": report_readiness.get("ready", False),
+            "report_gap_count": len(report_readiness.get("gaps", [])),
         }
         (self.output_dir / "run.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -475,7 +509,10 @@ class LiveResearchTeam:
                         completed_ids=sorted(completed))
         ordered = [results[item["id"]] for item in plan]
         if not allow_empty and not any(item.get("evidence") for item in ordered):
-            raise RuntimeError("所有研究员都未能取得可引用证据")
+            self._trace("research_wave_no_evidence", "supervisor",
+                        task_ids=[item["id"] for item in plan],
+                        statuses={item["id"]: results[item["id"]].get("status")
+                                  for item in plan})
         return ordered
 
     def _research_one(self, question: str, task: dict[str, str]) -> dict[str, Any]:
@@ -583,6 +620,72 @@ class LiveResearchTeam:
                 "retrieved_at": datetime.now(UTC).isoformat(),
                 "excerpt": row["content"], "retrieved_by": task_id,
                 "search_score": row.get("score", 0.0)}
+
+    def _assess_report_readiness(self, question: str,
+                                 claims: list[dict[str, Any]],
+                                 reviews: list[dict[str, Any]],
+                                 task_results: list[dict[str, Any]]) -> dict[str, Any]:
+        """Writer-side gate: identify material coverage gaps before drafting."""
+        review_map = {item["claim_id"]: item for item in reviews}
+        supported = [item for item in claims
+                     if review_map.get(item.get("id"), {}).get("verdict") == "supported"
+                     and item.get("evidence_ids")]
+        outcomes = [{"task_id": item.get("task_id"), "status": item.get("status"),
+                     "error": str(item.get("error") or "")[:200]}
+                    for item in task_results]
+        if not supported:
+            gaps = ["当前没有带有效来源的已核验 Claim，无法形成有证据支持的报告。"]
+            failed = [item for item in outcomes if item["status"] != "completed"]
+            gaps.extend(f"研究任务 {item['task_id']} 状态为 {item['status']}，未提供可用结果。"
+                        for item in failed[:5])
+            result = {"ready": False, "gaps": gaps,
+                      "reason": "没有足够的已核验 Claim 支撑结论。"}
+            self._trace("writer_readiness_checked", "writer", ready=False,
+                        supported_claims=0, gap_count=len(gaps))
+            return result
+
+        prompt = [
+            {"role": "system", "content": (
+                "你是研究报告的就绪度检查员。判断已核验资料是否足以回答用户问题的关键部分。"
+                "你不判断 Claim 的事实真假，只检查问题覆盖度、关键缺项和研究任务失败是否造成实质缺口。"
+                "只返回 JSON：{\"ready\":true或false,\"gaps\":[\"具体缺口及建议研究方向\"],"
+                "\"reason\":\"简短理由\"}。如果剩余缺口只是次要细节，可以 ready=true；"
+                "如果没有任何已核验 Claim、核心问题未覆盖、或关键结论仍有未解决冲突，必须 ready=false。"
+                "失败/阻塞任务本身不自动要求重规划，只有它造成重要覆盖缺口时才列入 gaps。" )},
+            {"role": "user", "content": json.dumps({
+                "question": question,
+                "supported_claims": [{"id": item["id"],
+                                      "statement": item["statement"],
+                                      "evidence_ids": item["evidence_ids"]}
+                                     for item in supported[:40]],
+                "unresolved_claims": [{"claim_id": item["claim_id"],
+                                       "verdict": item["verdict"],
+                                       "reason": item["reason"]}
+                                      for item in reviews if item["verdict"] != "supported"][:20],
+                "task_outcomes": outcomes[:20],
+            }, ensure_ascii=False)},
+        ]
+        try:
+            response = self._complete("writer_readiness", prompt)
+            raw = _json_object(str(response["message"].get("content") or ""))
+            ready = raw.get("ready") is True
+            gaps = raw.get("gaps", [])
+            if not isinstance(gaps, list):
+                gaps = []
+            clean_gaps = [str(item)[:500] for item in gaps
+                          if isinstance(item, str) and item.strip()][:12]
+            if not ready and not clean_gaps:
+                clean_gaps = ["报告就绪检查发现关键问题仍未充分覆盖，请补充研究证据。"]
+            result = {"ready": ready, "gaps": clean_gaps,
+                      "reason": str(raw.get("reason", ""))[:800]}
+        except Exception as exc:  # noqa: BLE001 - readiness must fail closed
+            result = {"ready": False,
+                      "gaps": ["报告就绪度未能确认：" + type(exc).__name__],
+                      "reason": "就绪度检查未能返回有效结果，不能据此认定资料充分。",
+                      "check_status": "unverified"}
+        self._trace("writer_readiness_checked", "writer", ready=result["ready"],
+                    supported_claims=len(supported), gap_count=len(result["gaps"]))
+        return result
 
     def _verify(self, question: str, claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
         self._trace("agent_started", "fact_checker", claim_count=len(claims))
